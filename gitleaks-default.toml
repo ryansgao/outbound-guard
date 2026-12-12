@@ -1,0 +1,4 @@
+# The gitleaks config the guard uses when its own config names none: gitleaks' default rules, nothing else.
+# The guard always passes a config explicitly, so a repository's own .gitleaks.toml is never loaded.
+[extend]
+useDefault = true

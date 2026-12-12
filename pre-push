@@ -1,0 +1,6 @@
+#!/bin/sh
+# outbound-guard pre-push hook. Install it as the global hook (README, "Install"); git passes the remote name
+# and URL as arguments and the refs being pushed on stdin. Everything happens in outbound_guard.py, which
+# reads ~/.config/outbound-guard/config.toml. Exit non-zero = push refused.
+here=$(dirname "$(readlink -f "$0")")
+exec python3 "$here/outbound_guard.py" "$@"

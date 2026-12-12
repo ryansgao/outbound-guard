@@ -1,0 +1,12 @@
+# Example gitleaks config for the guard: gitleaks' default rules plus one allowlist entry.
+# Public EVM contract and wallet addresses (0x + exactly 40 hex) are on-chain data, not secrets, but the
+# generic-api-key rule flags them after words like "token_address =". Anchored and matched against the
+# extracted secret only, so a 64-hex private key (0x + 64) or an address-shaped prefix of a longer value is
+# still caught (tests/test_guard.py proves both).
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Public EVM contract and wallet addresses"
+regexTarget = "secret"
+regexes = ['''^0x[0-9a-fA-F]{40}$''']

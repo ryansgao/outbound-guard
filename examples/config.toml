@@ -1,0 +1,68 @@
+# outbound-guard example config. Copy to ~/.config/outbound-guard/config.toml and edit.
+# Every section is optional. Relative paths are resolved against this file's folder; ~ is expanded.
+
+# Read other config files first, then this one on top (tables merge, lists add up, single values are replaced).
+# Useful for a stricter policy on top of the everyday one, e.g. for releases of public repos:
+#   include = ["config.toml"]   in release.toml, run as  outbound_guard.py --config release.toml --range ...
+# include = []
+
+[identities]
+# Who "we" are. Commits by these authors are judged even when they already sit on another remote
+# (a private fork). The repo's user.email and the global user.email are always included.
+ours = ["12345678+you@users.noreply.github.com"]
+# Extra addresses kept out of this file (one per line, # comments allowed). Missing file = ignored.
+ours_files = ["identities.local"]
+# Identities that must never leave this machine: automation, agents, a work account. Matched as an
+# email suffix, case-insensitive. No exception file passes them.
+private_email_suffixes = ["@agents.example.invalid"]
+# The same, as Python regexes searched in the address (case-insensitive).
+private_email_patterns = ['^build-bot\.']
+# Commit-message trailers your automation writes (exact key, e.g. "Session: 4f2a..."). A commit that
+# carries one is refused even after its author was rewritten.
+private_trailers = ["Session", "Agent-Run"]
+
+[paths]
+# The private workspace(s). A relative path in an outgoing line that exists near the repo inside one of
+# these folders, in a git repo with no remote, but not in the pushed tree, is refused as a local pointer.
+workspace_roots = ["~/work"]
+
+[markers]
+# Added lines and commit messages matching any of these are refused.
+rules = [
+  { regex = '/home/you(?![\w-])', label = "a home-directory path" },
+  { regex = '\bintranet\.example\.com\b', label = "an internal hostname" },
+  { regex = '\bPROJECT-NIGHTJAR\b', label = "an internal code name" },
+]
+# Private tokens: the name (without extension) of every file a glob matches is refused as a whole word, and
+# never printed. For ids of private records kept as one file each (tickets, customers, orders).
+token_globs = [
+  { glob = "~/records/items/*/*.json", label = "a private record id", min_length = 8 },
+]
+
+[tool_files]
+# A NEW file whose path matches is refused (editing a repo's existing one is fine).
+# The default is only the two in-repo scanner-config files; this adds AI-agent instruction files.
+regex = '(?:^|/)(?:\.gitleaks\.toml|\.gitleaksignore|CLAUDE\.md)$|(?:^|/)\.(?:claude|cursor)/'
+
+[secrets]
+gitleaks = "gitleaks"              # the binary; resolved on PATH unless absolute
+config = "gitleaks.toml"           # copy examples/gitleaks.toml next to this file; empty = the bundled
+                                   # gitleaks-default.toml (default rules only)
+# enabled = false                  # turn the secret scan off (not recommended)
+
+[report]
+log = "~/.local/state/outbound-guard/log"
+# A command run on every exception use, guard crash and scanner-config change. Two arguments are
+# appended: a kind (exception, crash, config-changed, config-uncommitted) and a one-line detail.
+command = ["logger", "-t", "outbound-guard"]
+# Extra lines printed under every refusal (a link to your own policy, say).
+hint = ""
+
+[integrity]
+# Files whose uncommitted edit refuses every push, and whose committed change is reported once. This
+# config file and the gitleaks config are watched by default (when they sit in a git work tree).
+watch = []
+
+[audit]
+# Where --audit looks for repos with a remote whose push path skips the guard.
+roots = ["~"]
