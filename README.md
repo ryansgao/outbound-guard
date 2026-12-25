@@ -52,7 +52,7 @@ Needs git, Python 3.11+ and [gitleaks](https://github.com/gitleaks/gitleaks) 8.1
 `PATH`. The hook uses `readlink -f` (macOS 12.3 or later).
 
 ```sh
-git clone <repo-url> ~/.local/share/outbound-guard
+git clone https://github.com/ryansgao/outbound-guard.git ~/.local/share/outbound-guard
 mkdir -p ~/.githooks
 ln -s ~/.local/share/outbound-guard/pre-push ~/.githooks/pre-push
 git config --global core.hooksPath ~/.githooks
